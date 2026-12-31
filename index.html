@@ -222,8 +222,9 @@ function setRegion(id){
  bg.clearLayers();list.forEach(r=>r.d.forEach(d=>L.polyline(GEO[d.k].geom,{color:'#8b8983',weight:1.2,dashArray:'2 5',interactive:false}).addTo(bg)));
  cur=list[0];day=0;$('.sheet').scrollTop=0;render(true);
 }
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.reg);setRegion(b.dataset.reg)}));
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(REG[h]&&h!==reg)setRegion(h)});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+(b.dataset.reg==='vn'?'vietnam':b.dataset.reg));setRegion(b.dataset.reg)}));
+const hashReg=()=>{const h=location.hash.slice(1);return h==='vietnam'?'vn':REG[h]?h:null};
+addEventListener('hashchange',()=>{const h=hashReg();if(h&&h!==reg)setRegion(h)});
 function gmaps(st){
  const pts=st.filter(s=>s[1]).map(s=>pt(s[1]));
  const c=p=>`${p[0]},${p[1]}`;
@@ -303,7 +304,7 @@ function hl(i){
  document.querySelectorAll('.mk').forEach(e=>e.classList.remove('on'));
  const m=markers[i];if(m&&m.getElement())m.getElement().querySelector('.mk').classList.add('on');declutter(m&&m.getTooltip().getElement());
 }
-setRegion(REG[location.hash.slice(1)]?location.hash.slice(1):'vn');
+setRegion(hashReg()||'vn');
 addEventListener('load',()=>{map.invalidateSize();render(true)});
 setInterval(()=>render(false),60000);
 }
